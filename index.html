@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zyptol Home — Next-Gen Household Care</title>
+  <meta name="description" content="Modern mobile-first household care storefront prototype for Zyptol Home. Fast cart, dynamic delivery calculation, coupons, and live payment savings." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Dynamic Announcement Banner (from config.js) -->
+  <div id="announcementBar" class="announcement-bar" hidden></div>
+
+  <!-- Minimal Glass Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Zyptol Home">
+        <span class="brand-mark" id="brandMark"></span>
+        <span class="brand-lockup">
+          <span class="brand-word-row">
+            <span class="brand-word" id="brandWord"></span><span class="brand-apex" aria-hidden="true"></span>
+          </span>
+          <span class="brand-sub-pill">
+            <i aria-hidden="true"></i>
+            <span class="brand-sub" id="brandSub"></span>
+            <i aria-hidden="true"></i>
+          </span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#shop">Shop</a>
+        <a href="#bundles">Room Kits</a>
+        <a href="#results">Performance</a>
+        <a href="#why">Why Zyptol</a>
+      </nav>
+
+      <button type="button" class="cart-trigger" id="openCartBtn" aria-label="Open shopping bag">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span>Bag</span>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Modern Bento Hero -->
+    <section class="hero-wrap" aria-label="Featured collection">
+      <div class="container">
+        <div class="hero-card" id="heroCard">
+          <img id="heroImg" class="hero-bg" src="" alt="" />
+          <div class="hero-aipan-stage" aria-hidden="true">
+            <div class="mandana-hero-art aipan-hero-art" id="heroMandana"></div>
+          </div>
+          <div class="hero-scrim" aria-hidden="true"></div>
+          <img id="heroBottlesFg" class="hero-bottles-fg" src="hero-bottles-fg.webp" alt="" aria-hidden="true" />
+          <div class="hero-foam-layer" id="heroFoamLayer" aria-hidden="true"></div>
+          <button type="button" class="hero-pump-hotspot" id="heroPumpHotspot" aria-label="Press hand wash pump for soap foam">
+            <span class="hero-pump-pulse" aria-hidden="true"></span>
+            <span class="hero-pump-chip" aria-hidden="true">Pump Soap</span>
+          </button>
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <span class="hero-eyebrow"><span class="pulse"></span><span id="heroEyebrow"></span></span>
+              <h1 class="hero-title" id="heroTitle"></h1>
+              <p class="hero-desc" id="heroDesc"></p>
+              <div class="hero-actions">
+                <a href="#shop" class="btn btn-lime" id="heroPrimaryCta"></a>
+                <a href="#bundles" class="btn btn-glass" id="heroSecondaryCta"></a>
+              </div>
+              <div class="hero-stats" id="heroStats"></div>
+            </div>
+            <div class="hero-floats" id="heroFloats"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pure Iridescent Soap-Bubble Running Ad Band (Zero Text Clutter) -->
+    <div class="marquee soap-bubble-band" id="soapBubbleBand" role="presentation" aria-hidden="true">
+      <div class="soap-sheen" aria-hidden="true"></div>
+      <div class="soap-stream" id="soapFxLayer"></div>
+      <div class="soap-foam-crest soap-foam-crest--left" aria-hidden="true"></div>
+      <div class="soap-foam-crest soap-foam-crest--right" aria-hidden="true"></div>
+    </div>
+
+    <!-- Product Showcase -->
+    <section class="section" id="shop" aria-labelledby="catalogTitle">
+      <div class="container">
+        <div class="catalog-top">
+          <div>
+            <span class="section-tag">Household Essentials</span>
+            <h2 class="section-title" id="catalogTitle">Shop the Clean Lineup</h2>
+            <p class="section-sub" id="catalogSub"></p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-scroll" id="categoryFilters" role="tablist" aria-label="Product categories"></div>
+          <div class="search-sort">
+            <label for="searchInput" class="sr-only">Search products</label>
+            <input type="search" id="searchInput" class="search-input" placeholder="Search floor, dish, spray..." />
+            <label for="sortSelect" class="sr-only">Sort products</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low–High</option>
+              <option value="price-desc">Price: High–Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+
+        <!-- One-Tap Coupon Strip -->
+        <div class="coupon-strip" id="offers">
+          <span class="coupon-strip-label">Click any code to apply instantly:</span>
+          <div class="coupon-pills" id="couponStripPills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Creative Feature #1: Interactive Room Kit Builder -->
+    <div class="mandana-divider mandana-divider--dark" aria-hidden="true"></div>
+    <section class="section bundle-section" id="bundles" aria-labelledby="bundleTitle">
+      <div class="mandana-bundle-art" id="bundleMandana" aria-hidden="true"></div>
+      <div class="container" style="position:relative;z-index:2">
+        <span class="section-tag section-tag--dark">Smart Bundle Builder</span>
+        <h2 class="section-title" id="bundleTitle" style="color:#fff">Build Your Room Kit</h2>
+        <p class="section-sub" style="color:rgba(255,255,255,0.72)">Pick a room to preview the exact trio, unlock Free Delivery, and add the whole kit in one tap.</p>
+
+        <div class="bundle-tabs" id="bundleTabs" role="tablist" aria-label="Select room kit"></div>
+        <div class="bundle-stage" id="bundleStage"></div>
+      </div>
+    </section>
+
+    <!-- Creative Feature #2: Interactive Before / After Surface Wipe Slider -->
+    <section class="section" id="results" aria-labelledby="compareTitle">
+      <div class="container">
+        <div class="compare-grid">
+          <div>
+            <span class="section-tag" id="compareEyebrow"></span>
+            <h2 class="section-title" id="compareTitle"></h2>
+            <p class="section-sub" id="compareDesc"></p>
+            <div class="compare-stats" id="compareStats"></div>
+          </div>
+
+          <div class="wipe-slider" id="wipeSlider" role="slider" aria-label="Drag to compare dirty and spotless surface" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+            <div class="wipe-layer wipe-after">
+              <div class="wipe-sparkle">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+                </svg>
+                <span>SPOTLESS SHINE</span>
+              </div>
+            </div>
+            <div class="wipe-layer wipe-before" id="wipeBeforeLayer"></div>
+            <span class="wipe-badge wipe-badge--before" id="wipeBeforeLabel"></span>
+            <span class="wipe-badge wipe-badge--after" id="wipeAfterLabel"></span>
+            <div class="wipe-handle" id="wipeHandle">
+              <div class="wipe-knob" aria-hidden="true">&harr;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Zyptol -->
+    <div class="mandana-divider" aria-hidden="true"></div>
+    <section class="section" id="why" style="padding-top:46px" aria-labelledby="whyTitle">
+      <div class="container">
+        <span class="section-tag">Built Better</span>
+        <h2 class="section-title" id="whyTitle">Designed for Speed &amp; Editability</h2>
+        <div class="why-grid" id="whyGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="mandana-divider mandana-divider--dark" aria-hidden="true"></div>
+  <!-- Modern Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3 id="footerBrandName"></h3>
+          <p id="footerTagline"></p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#shop">Shop Essentials</a></li>
+            <li><a href="#bundles">Room Kits</a></li>
+            <li><a href="#results">Performance</a></li>
+            <li><a href="#shop" id="footerOpenCart">Open Bag &amp; Checkout</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support &amp; Delivery</h4>
+          <ul>
+            <li id="footerEmail"></li>
+            <li id="footerCities"></li>
+            <li id="footerDeliveryRule"></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span id="footerCopyright"></span>
+        <span>Central config: <code>config.js</code></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile Cart Summary Bar -->
+  <div class="mobile-cart-bar" id="mobileCartBar" role="region" aria-label="Cart summary">
+    <div class="mobile-cart-info">
+      <span id="mobileCartCount"></span>
+      <strong id="mobileCartTotal"></strong>
+    </div>
+    <button type="button" class="mobile-cart-cta" id="mobileCartBtn">View Bag &rarr;</button>
+  </div>
+
+  <!-- Cart & Checkout Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 id="drawerTitle">Your Bag</h2>
+      <button type="button" class="icon-close" id="closeCartBtn" aria-label="Close bag">&times;</button>
+    </div>
+
+    <div class="delivery-meter">
+      <div class="delivery-meter-text">
+        <span id="deliveryMeterLabel"></span>
+        <span id="deliveryMeterPct"></span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="deliveryMeterFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="drawer-body">
+      <div id="cartItemsWrap"></div>
+
+      <div class="drawer-panel" id="couponPanel">
+        <div class="panel-heading">Coupon Code</div>
+        <form class="coupon-row" id="couponForm" novalidate>
+          <label for="couponInput" class="sr-only">Enter coupon code</label>
+          <input type="text" id="couponInput" class="coupon-input" placeholder="Enter code (e.g. FIRST10)" autocomplete="off" />
+          <button type="submit" class="coupon-apply">Apply</button>
+        </form>
+        <div id="couponAppliedSlot"></div>
+        <div id="couponFeedback" class="coupon-feedback" role="status" aria-live="polite"></div>
+        <div class="mini-coupon-hints" id="drawerCouponHints"></div>
+      </div>
+
+      <div class="drawer-panel" id="paymentPanel">
+        <div class="panel-heading">Payment Option</div>
+        <div class="payment-options" id="paymentOptions" role="radiogroup" aria-label="Select payment method"></div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="summary-rows" id="summaryRows"></div>
+      <div class="savings-note" id="savingsNote" hidden></div>
+      <button type="button" class="checkout-btn" id="placeOrderBtn">Place Order</button>
+    </div>
+  </aside>
+
+  <!-- Quick-View Modal -->
+  <div class="modal-backdrop" id="quickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle" aria-hidden="true">
+    <div class="modal-card">
+      <button type="button" class="icon-close modal-close-abs" id="closeQvBtn" aria-label="Close product details">&times;</button>
+      <div class="qv-grid" id="quickViewContent"></div>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal -->
+  <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="order-modal-body" id="orderModalContent"></div>
+    </div>
+  </div>
+
+  <div id="scrollBubbleLayer" class="scroll-bubble-layer" aria-hidden="true"></div>
+  <div id="cursorBubbleTrail" class="cursor-bubble-trail" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="motifs.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
