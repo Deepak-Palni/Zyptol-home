@@ -1149,3 +1149,26 @@
     renderCart(snap);
   });
 })();
+;(() => {
+  const s = document.getElementById("wipeSlider");
+  const before = s.querySelector("#wipeBeforeLabel");
+  const after = s.querySelector("#wipeAfterLabel");
+  const shine = s.querySelector(".wipe-sparkle");
+
+  function show(on) {
+    const p = Number(s.getAttribute("aria-valuenow"));
+    before.hidden = !(on && p > 52);
+    after.hidden = !(on && p < 48);
+    shine.style.display = after.hidden ? "none" : "flex";
+    shine.style.left = p / 2 + "%";
+    shine.style.top = "-22px";
+    shine.style.maxWidth = (96 - p) + "%";
+    shine.style.textAlign = "center";
+  }
+
+  show(false);
+  s.onpointerdown = () => show(true);
+  s.onpointermove = e => show(e.buttons === 1);
+  s.onpointerup = s.onpointercancel =
+    s.onlostpointercapture = () => show(false);
+})();
