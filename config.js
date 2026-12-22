@@ -18,7 +18,7 @@ window.ZYPTOL_CONFIG = {
     tagline: "High-performance, planet-kind cleaning essentials engineered for spotless modern living.",
     email: "hello@zyptolhome.in",
     cities: "Mumbai • Bengaluru • Delhi NCR • Hyderabad",
-    copyright: "© 2026 Zyptol Home • Zyptol Industries. Prototype built for the Website Development Evaluation."
+    copyright: "© 2026 Zyptol Home. All Rights Reserved."
   },
 
   announcement: {
