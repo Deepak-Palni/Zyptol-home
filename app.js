@@ -62,56 +62,35 @@
      Pixel-sync Hero Aipan Art (behind bottles) & Pump Hotspot with hero photo
      ------------------------------------------------------------------------ */
   function syncHeroLayers() {
-    const card = $("heroCard");
+    const image = $("heroImg");
     const aipan = $("heroMandana");
     const hotspot = $("heroPumpHotspot");
-    if (!card) return;
+    if (!image || !image.clientWidth || !image.clientHeight) return;
 
-    const cw = card.clientWidth;
-    const ch = card.clientHeight;
-    if (!cw || !ch) return;
+    // The two bottle assets share a 1344 × 756 artboard. Use the actual image
+    // box here, since the mobile text panel is separate from the photograph.
+    const cw = image.clientWidth;
+    const ch = image.clientHeight;
+    const scale = Math.max(cw / 1344, ch / 756);
+    const align = parseFloat(getComputedStyle(image).objectPosition);
+    const fraction = Number.isFinite(align) ? align / 100 : 0.7;
+    const offsetX = image.offsetLeft + (cw - 1344 * scale) * fraction;
+    const offsetY = image.offsetTop + (ch - 756 * scale) / 2;
+    const x = (pixel) => (offsetX + pixel * scale).toFixed(1);
+    const y = (pixel) => (offsetY + pixel * scale).toFixed(1);
 
-    const natW = 1344;
-    const natH = 756;
-    const imgRatio = natW / natH;
-    const boxRatio = cw / ch;
-
-    let renderW, renderH, offsetX, offsetY;
-    if (boxRatio > imgRatio) {
-      renderW = cw;
-      renderH = cw / imgRatio;
-      offsetX = 0;
-      offsetY = (ch - renderH) * 0.5;
-    } else {
-      renderH = ch;
-      renderW = ch * imgRatio;
-      // matches object-position: 70% center
-      offsetX = (cw - renderW) * 0.7;
-      offsetY = 0;
-    }
-
-    const toCard = (nx, ny) => ({
-      x: offsetX + nx * renderW,
-      y: offsetY + ny * renderH
-    });
-
-    // Center the spinning Uttarakhandi Aipan mandala right BEHIND the center emerald bottle
     if (aipan) {
-      const center = toCard(865 / natW, 382 / natH);
-      const sz = Math.round(Math.max(290, Math.min(540, renderH * 0.74)));
-      aipan.style.left = `${center.x.toFixed(1)}px`;
-      aipan.style.top = `${center.y.toFixed(1)}px`;
-      aipan.style.width = `${sz}px`;
-      aipan.style.height = `${sz}px`;
+      const size = Math.min(540, Math.round(560 * scale));
+      aipan.style.left = x(865) + "px";
+      aipan.style.top = y(382) + "px";
+      aipan.style.width = size + "px";
+      aipan.style.height = size + "px";
     }
-
-    // Place interactive pump trigger directly on the frosted glass handwash pump head
     if (hotspot) {
-      const pump = toCard(1058 / natW, 234 / natH);
-      hotspot.style.left = `${pump.x.toFixed(1)}px`;
-      hotspot.style.top = `${pump.y.toFixed(1)}px`;
-      hotspot.dataset.spoutX = String(toCard(972 / natW, 228 / natH).x);
-      hotspot.dataset.spoutY = String(toCard(972 / natW, 228 / natH).y);
+      hotspot.style.left = x(1058) + "px";
+      hotspot.style.top = y(234) + "px";
+      hotspot.dataset.spoutX = x(972);
+      hotspot.dataset.spoutY = y(228);
     }
   }
 
@@ -551,36 +530,94 @@
   function initWipeSlider() {
     const slider = $("wipeSlider");
     const before = $("wipeBeforeLayer");
-    const handle = $("wipeHandle");
-    let dragging = false;
+    const after = slider.querySelector(".wipe-after");
+    const beforeLabel = $("wipeBeforeLabel");
+    const afterLabel = $("wipeAfterLabel");
+    const shine = slider.querySelector(".wipe-sparkle");
+    const min = 4;
+    const max = 96;
+    let pointer = null;
+    let position = 50;
+
+    // Each caption belongs to its own surface. The slider clips the two surfaces,
+    // so releasing the pointer never changes which caption is visible.
+    function mountLabel(layer, label) {
+      const [heading, ...words] = label.textContent.split(/\s*•\s*/);
+      label.textContent = heading;
+      if (words.length) {
+        const detail = document.createElement("span");
+        detail.className = "wipe-detail";
+        detail.textContent = words.join(" • ");
+        label.appendChild(detail);
+      }
+      layer.appendChild(label);
+    }
+    mountLabel(before, beforeLabel);
+    mountLabel(after, afterLabel);
+
+    function fitLabels() {
+      const width = slider.clientWidth;
+      if (!width) return;
+      const left = width * position / 100;
+      const right = width - left;
+      // Keep a short title when space is tight. Fade only as the surface closes.
+      const fade = (available, start) => String(Math.max(0, Math.min(1, (available - start) / 18)));
+      const fit = (label, available) => {
+        label.classList.toggle("is-compact", available < Math.max(152, width * 0.34));
+        label.style.opacity = fade(available, Math.max(84, width * 0.20));
+      };
+      fit(beforeLabel, left);
+      fit(afterLabel, right);
+      shine.style.opacity = fade(right, Math.max(118, width * 0.33));
+    }
 
     function setPercent(pct) {
-      const clamped = Math.max(4, Math.min(96, pct));
-      before.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
-      handle.style.left = `${clamped}%`;
-      slider.setAttribute("aria-valuenow", String(Math.round(clamped)));
+      position = Math.max(min, Math.min(max, pct));
+      slider.style.setProperty("--wipe-x", position + "%");
+      const value = Math.round(position);
+      slider.setAttribute("aria-valuenow", String(value));
+      slider.setAttribute("aria-valuetext", value + "% before, " + (100 - value) + "% after");
+      fitLabels();
     }
 
-    function updateFromClientX(clientX) {
+    function moveTo(clientX) {
       const rect = slider.getBoundingClientRect();
-      setPercent(((clientX - rect.left) / rect.width) * 100);
+      if (rect.width) setPercent(100 * (clientX - rect.left) / rect.width);
     }
 
+    slider.setAttribute("aria-valuemin", String(min));
+    slider.setAttribute("aria-valuemax", String(max));
+    setPercent(position);
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(fitLabels).observe(slider);
+    } else {
+      window.addEventListener("resize", fitLabels);
+    }
     slider.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      slider.setPointerCapture(e.pointerId);
-      updateFromClientX(e.clientX);
+      if (pointer !== null || !e.isPrimary || e.button !== 0) return;
+      pointer = e.pointerId;
+      slider.setPointerCapture(pointer);
+      moveTo(e.clientX);
     });
     slider.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      updateFromClientX(e.clientX);
+      if (pointer === e.pointerId) moveTo(e.clientX);
     });
-    slider.addEventListener("pointerup", () => { dragging = false; });
-    slider.addEventListener("pointercancel", () => { dragging = false; });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      slider.addEventListener(type, (e) => {
+        if (pointer === e.pointerId) pointer = null;
+      });
+    }
+    window.addEventListener("blur", () => { pointer = null; });
     slider.addEventListener("keydown", (e) => {
-      const cur = Number(slider.getAttribute("aria-valuenow")) || 50;
-      if (e.key === "ArrowLeft") setPercent(cur - 5);
-      if (e.key === "ArrowRight") setPercent(cur + 5);
+      if (pointer !== null) return;
+      switch (e.key) {
+        case "Home": setPercent(min); break;
+        case "End": setPercent(max); break;
+        case "ArrowLeft": case "ArrowDown": setPercent(position - 5); break;
+        case "ArrowRight": case "ArrowUp": setPercent(position + 5); break;
+        default: return;
+      }
+      e.preventDefault();
     });
   }
 
@@ -1148,27 +1185,4 @@
     renderProducts(snap);
     renderCart(snap);
   });
-})();
-;(() => {
-  const s = document.getElementById("wipeSlider");
-  const before = s.querySelector("#wipeBeforeLabel");
-  const after = s.querySelector("#wipeAfterLabel");
-  const shine = s.querySelector(".wipe-sparkle");
-
-  function show(on) {
-    const p = Number(s.getAttribute("aria-valuenow"));
-    before.hidden = !(on && p > 52);
-    after.hidden = !(on && p < 48);
-    shine.style.display = after.hidden ? "none" : "flex";
-    shine.style.left = p / 2 + "%";
-    shine.style.top = "-22px";
-    shine.style.maxWidth = (96 - p) + "%";
-    shine.style.textAlign = "center";
-  }
-
-  show(false);
-  s.onpointerdown = () => show(true);
-  s.onpointermove = e => show(e.buttons === 1);
-  s.onpointerup = s.onpointercancel =
-    s.onlostpointercapture = () => show(false);
 })();
